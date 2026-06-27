@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>map関数の真価</title>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: 0 auto; padding: 40px; background: #f0f9ff; color: #1e293b; line-height: 1.6; }
+    .card { background: white; padding: 24px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 6px solid #2563eb; }
+    .title { font-size: 26px; font-weight: bold; color: #0f172a; }
+    
+    .question-section {
+      background: #ede9fe;
+      border: 3px solid #a78bfa;
+      padding: 24px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    
+    .question-section p {
+      font-size: 18px;
+      line-height: 1.8;
+      margin: 12px 0;
+    }
+    
+    .question {
+      color: #6d28d9;
+      font-weight: bold;
+    }
+    
+    .answer {
+      color: #16a34a;
+      font-weight: bold;
+      font-size: 18px;
+      margin-top: 16px;
+    }
+    
+    .code {
+      white-space: pre; 
+      background: #f5f5f5; 
+      color: #1e293b;
+      padding: 16px; 
+      border-radius: 6px; 
+      overflow-x: auto; 
+      font-family: 'Courier New', monospace; 
+      font-size: 13px; 
+      margin: 12px 0; 
+      line-height: 1.6;
+      border-left: 4px solid #2563eb;
+    }
+    
+    .pattern1 { background: #fef2f2; border-left: 4px solid #dc2626; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    .pattern2 { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    .key { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    h2 { color: #1e40af; margin-top: 0; }
+    ul { margin-left: 20px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="title">📊 map関数の真価：ハードコード vs API取得</div>
+</div>
+
+<div class="question-section">
+  <p class="question">「ハードコードなら map と手書きで大差ないじゃん。なぜ map が必要？」</p>
+  <p class="answer">→ その通り。ハードコードならほぼ同じ。でも『動的データ』が絡むと『劇的に』違う。</p>
+</div>
+
+<div class="card">
+  <h2>❌ パターン1：const でハードコード</h2>
+  <p><strong>状況：</strong> データが固定（最初から決まってる）</p>
+  <div class="code">// App.jsx
+const wines = [
+  { id: 1, name: 'Screaming Eagle', price: 100 },
+  { id: 2, name: 'Colgin', price: 150 },
+  { id: 3, name: 'Harlan', price: 200 },
+]
+
+return (
+  &lt;&gt;
+    {wines.map(w =&gt; (
+      &lt;WineInfo key={w.id} name={w.name} price={w.price} /&gt;
+    ))}
+  &lt;/&gt;
+)
+
+// WineInfo.jsx（子側は変わらない）
+const WineInfo = ({ name, price }) =&gt; {
+  return &lt;p&gt;{name} - ¥{price}&lt;/p&gt;
+}</div>
+  <div class="pattern1">
+    <strong>📍 問題点：</strong>
+    <ul>
+      <li>3個なら手書きでも map でも『ほぼ同じ』</li>
+      <li>100個に増やすには：ソースコード修正 → ビルド が必要</li>
+      <li>『コード量の削減』だけの効果</li>
+      <li><strong>結論：map のメリットが『微妙』</strong></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2>✅ パターン2：API から動的取得（map の真価）</h2>
+  <p><strong>状況：</strong> データが『実行時に』決まる</p>
+  <div class="code">// App.jsx
+import { useState, useEffect } from 'react'
+
+export default function App() {
+  const [wines, setWines] = useState([])
+
+  useEffect(() => {
+    // サーバーから全ワイン取得
+    fetch('/api/wines')
+      .then(res =&gt; res.json())
+      .then(data =&gt; setWines(data))
+  }, [])
+
+  // コードは「これだけ」
+  return (
+    &lt;&gt;
+      {wines.map(w =&gt; (
+        &lt;WineInfo key={w.id} name={w.name} price={w.price} /&gt;
+      ))}
+    &lt;/&gt;
+  )
+}
+
+// WineInfo.jsx（子側は『完全に同じ』）
+const WineInfo = ({ name, price }) =&gt; {
+  return &lt;p&gt;{name} - ¥{price}&lt;/p&gt;
+}</div>
+  <div class="pattern2">
+    <strong>📍 革命：</strong>
+    <ul>
+      <li>サーバーから 1000個取得 → 1000個の WineInfo が自動生成</li>
+      <li>5個でも 1000個でも『コードは完全に同じ』</li>
+      <li>データ個数が変わっても、ソースコード修正は不要</li>
+      <li><strong>結論：『スケール時の効率』が次元が違う</strong></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔄 さらに『劇的な場面』：リアルタイム検索</h2>
+  <div class="code">// ユーザーが検索キーワード入力
+function SearchWines() {
+  const [wines, setWines] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+
+  // 「Screaming」と入力したら
+  const filtered = wines.filter(w =&gt; 
+    w.name.includes(searchTerm)
+  )
+
+  return (
+    &lt;&gt;
+      &lt;input 
+        value={searchTerm}
+        onChange={(e) =&gt; setSearchTerm(e.target.value)}
+        placeholder="検索..."
+      /&gt;
+      
+      {/* ← ここでマジック */}
+      {filtered.map(w =&gt; (
+        &lt;WineInfo key={w.id} name={w.name} price={w.price} /&gt;
+      ))}
+    &lt;/&gt;
+  )
+}</div>
+  <div class="key">
+    <strong>💡 何が起きるか：</strong>
+    <ul>
+      <li>API から 1000個取得</li>
+      <li>ユーザーが「Screaming」と入力</li>
+      <li>自動的に「Screaming Eagle」だけ抽出</li>
+      <li>map が『1個だけ WineInfo を生成』</li>
+      <li>キーボード入力するたびに『リアルタイム更新』</li>
+    </ul>
+    <p style="margin-top: 12px;"><strong>手書きなら？→ 不可能。だから map が必須になる。</strong></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📊 比較表：どこで map のメリットが出るか</h2>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr style="background: #1e40af; color: white;">
+      <th style="padding: 12px; text-align: left; border: 1px solid #0f172a;">場面</th>
+      <th style="padding: 12px; text-align: left; border: 1px solid #0f172a;">個数</th>
+      <th style="padding: 12px; text-align: left; border: 1px solid #0f172a;">map の価値</th>
+    </tr>
+    <tr style="background: #f8fafc;">
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">ハードコード</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">3個</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">微妙（手書きと変わらない）</td>
+    </tr>
+    <tr style="background: #f0fdf4;">
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">API 取得 + setState</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">動的（5〜1000個）</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;"><strong>劇的（必須）</strong></td>
+    </tr>
+    <tr style="background: #f8fafc;">
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">検索・フィルター</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;">変動（リアルタイム）</td>
+      <td style="padding: 12px; border: 1px solid #e2e8f0;"><strong>必須+革命的</strong></td>
+    </tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>✅ まとめ：React で map が必要な理由</h2>
+  <div class="key">
+    <ul>
+      <li><strong>静的データ（const）：</strong> map のメリット = 「コード量減」だけ → 微妙</li>
+      <li><strong>動的データ（API / setState）：</strong> map のメリット = 「スケール・再計算・自動更新」 → 劇的</li>
+      <li><strong>React は『動的データ』を前提に設計されてる：</strong> だから map が標準装備</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

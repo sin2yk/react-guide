@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>useState完全解説</title>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: 0 auto; padding: 40px; background: #f0f9ff; color: #1e293b; line-height: 1.8; }
+    .card { background: white; padding: 24px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 6px solid #2563eb; }
+    .title { font-size: 26px; font-weight: bold; color: #0f172a; }
+    
+    .code { 
+      background: #f5f5f5; 
+      color: #1e293b;
+      padding: 16px; 
+      border-radius: 6px; 
+      overflow-x: auto; 
+      font-family: 'Courier New', monospace; 
+      font-size: 13px; 
+      margin: 12px 0; 
+      line-height: 1.6;
+      border-left: 4px solid #2563eb;
+      white-space: pre;
+    }
+    
+    .section { margin: 24px 0; }
+    .section-num { font-size: 18px; font-weight: bold; color: #2563eb; margin-bottom: 12px; }
+    .section-title { font-size: 16px; font-weight: bold; color: #1e40af; margin-bottom: 8px; }
+    
+    .key-point { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    .warning { background: #fef2f2; border-left: 4px solid #dc2626; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    .success { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px; margin: 12px 0; border-radius: 4px; }
+    
+    .conclusion { background: #ede9fe; border: 3px solid #a78bfa; padding: 24px; border-radius: 8px; margin: 24px 0; font-size: 16px; line-height: 1.8; }
+    .conclusion-title { color: #6d28d9; font-weight: bold; font-size: 18px; margin-bottom: 12px; }
+    
+    h2 { color: #1e40af; margin-top: 0; margin-bottom: 16px; }
+    p { margin: 12px 0; }
+    ul { margin-left: 20px; margin-top: 12px; }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="title">🎯 const [count, setCount] = useState(0) を完全解説</div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">1. まず const について</div>
+    <p><code>const</code> は JavaScript に昔からある「変数宣言」のキーワード。今回は『配列形式の変数』を宣言しています。</p>
+    <div class="code">const [count, setCount] = useState(0)</div>
+    <p>つまり、React 特有ではなく『JavaScript の基本機能』を使ってる。</p>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">2. 配列とは何か</div>
+    <p><code>useState(0)</code> が「配列」を返します。その配列には 2 つの要素が入ってます：</p>
+    <div class="code">[
+  0,              // 要素1：現在のカウント値
+  function() {...} // 要素2：カウント値を更新する関数
+]</div>
+    <p>JavaScript の配列は <code>[要素1, 要素2, 要素3]</code> という形。</p>
+  </div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">3. 配列を 2 つの変数に分割する（destructuring）</div>
+    <div class="code">const [count, setCount] = useState(0)</div>
+    <p>ここで <code>[count, setCount] =</code> という部分が「配列を分割代入」してます。</p>
+    <p>長く書くと：</p>
+    <div class="code">const stateArray = useState(0)
+const count = stateArray[0]      // 配列の1番目
+const setCount = stateArray[1]   // 配列の2番目</div>
+    <p>でも React では『省略記法』として <code>const [count, setCount] =</code> と書く。</p>
+  </div>
+</div>
+
+<!-- SECTION 4 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">4. count について</div>
+    <p><code>count</code> は『変数の名前』です。任意に付けられます。</p>
+    <div class="code">const [myData, setMyData] = useState(0)     // OK
+const [wine, updateWine] = useState(0)      // OK
+const [x, y] = useState(0)                   // 技術的には OK だが、可読性は悪い</div>
+    <p>ただし『設計規約』として、状態を表す名詞を使う（count, wine, isLoggedIn など）。</p>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">5. setCount について</div>
+    <p><code>setCount</code> は『カウント値を変更する関数』です。名前に <code>set</code> が付くのは『設計規約』。</p>
+    <div class="code">setCount(count + 1)  // これで React に「新しい count は count + 1 です」と報告</div>
+    <p><code>setCount</code> を実行することで：</p>
+    <ol style="margin-left: 20px;">
+      <li>React が内部で count の値を更新</li>
+      <li>その時点でコンポーネント全体が『再実行』される</li>
+      <li>新しい count の値で画面が自動更新される</li>
+    </ol>
+  </div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">6. useState(0) について</div>
+    <p><code>useState</code> は React が提供する「Hook 関数」。<code>(0)</code> は『初期値』を指定してます。</p>
+    <div class="code">useState(0)      // 初期値 0
+useState('')     // 初期値 空文字列
+useState([])     // 初期値 空配列
+useState(false)  // 初期値 false</div>
+    <p><code>useState</code> を呼ぶことで「React よ、この状態を管理してくれ」という指示になる。</p>
+  </div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">7. 全体がなぜこう設計されているのか</div>
+    <div class="code">const [count, setCount] = useState(0)</div>
+    <p>これは『JavaScript の基本（const + 配列 destructuring）』と『React の概念（状態管理の自動化）』を組み合わせたもの。</p>
+    
+    <p style="margin-top: 20px; font-weight: bold;">目的：素の JavaScript のこの問題を解決するため</p>
+    <div class="warning">
+      <strong>❌ 素の JS（手動同期が地獄）</strong>
+      <div class="code">let count = 0
+button.onclick = () => {
+  count = count + 1
+  display.textContent = count  // ← 手動で画面を書き換え
+}</div>
+    </div>
+    
+    <p style="margin-top: 20px; font-weight: bold;">React は『このめんどくささ』を自動化した：</p>
+    <div class="success">
+      <strong>✅ React（自動同期）</strong>
+      <div class="code">const [count, setCount] = useState(0)
+setCount(count + 1)  // ← これだけで勝手に画面が更新される</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">8. 使う時の流れ</div>
+    <div class="code">function Counter() {
+  const [count, setCount] = useState(0)
+  
+  return (
+    &lt;&gt;
+      &lt;p&gt;現在: {count}&lt;/p&gt;
+      {/* count の値を表示 */}
+      
+      &lt;button onClick={() => setCount(count + 1)}&gt;
+        +1
+      &lt;/button&gt;
+      {/* ボタンをクリック → setCount が走る */}
+      {/* → count が更新される → 画面が自動更新 */}
+    &lt;/&gt;
+  )
+}</div>
+  </div>
+</div>
+
+<!-- CONCLUSION -->
+<div class="card">
+  <div class="conclusion">
+    <div class="conclusion-title">📌 要するに：</div>
+    <p><code>const [count, setCount] = useState(0)</code> は</p>
+    <p>「JavaScript の『変数宣言 + 配列 destructuring』を使って、React から『2 つ（現在値と更新関数）』を受け取ります。そして『その状態が変わるたびに、自動的に画面を更新してくれ』という指示です」</p>
+    <p style="margin-top: 16px; font-weight: bold;">ということ。</p>
+  </div>
+</div>
+
+</body>
+</html>

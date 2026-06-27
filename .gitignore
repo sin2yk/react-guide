@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+*:Zone.Identifier
+Thumbs.db
+
+# Node.js（将来使う可能性）
+node_modules/
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+
+# 環境変数
+.env
+.env.local
