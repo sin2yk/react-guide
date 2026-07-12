@@ -106,6 +106,27 @@ const [x, y] = useState(0)                   // 技術的には OK だが、可�
       <li>その時点でコンポーネント全体が『再実行』される</li>
       <li>新しい count の値で画面が自動更新される</li>
     </ol>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 setCount は「値を変える唯一の方法」</strong>
+      <div class="code">// ❌ ダメ：直接変えても React が気づかない → 画面が更新されない
+count = 5;
+
+// ✅ OK：setCount を通すと React が気づく → 画面が自動更新される
+setCount(5);</div>
+      <p>つまり <code>setCount</code>（セット関数）だけが <code>count</code>（配列の [0]）を変える唯一の方法。これは React がわざとそう設計しています。</p>
+    </div>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 const で「名前をつけている」だけ</strong>
+      <p><code>setCount</code> という名前は自分が <code>const</code> でつけた名前です。React が作ったsetter関数に「名札を貼っている」イメージ：</p>
+      <div class="code">const [count, setCount] = useState(0);
+//             ^^^^^^^^
+//             Reactのsetter関数に「setCount」という名前をつけた
+
+// 名前は自由（慣例として set〇〇 にする）
+const [count, updateCount] = useState(0);  // これも動く</div>
+    </div>
   </div>
 </div>
 
@@ -113,12 +134,28 @@ const [x, y] = useState(0)                   // 技術的には OK だが、可�
 <div class="card">
   <div class="section">
     <div class="section-num">6. useState(0) について</div>
-    <p><code>useState</code> は React が提供する「Hook 関数」。<code>(0)</code> は『初期値』を指定してます。</p>
-    <div class="code">useState(0)      // 初期値 0
-useState('')     // 初期値 空文字列
-useState([])     // 初期値 空配列
-useState(false)  // 初期値 false</div>
+    <p><code>useState</code> は React が提供する「Hook 関数」。<code>(0)</code> は『初期値（スタートの値）』を指定してます。</p>
+    <div class="code">useState(0)      // 初期値 0（最初は0から始まる）
+useState(1)      // 初期値 1（最初は1から始まる）
+useState('')     // 初期値 空文字列（テキスト入力欄によく使う）
+useState([])     // 初期値 空配列（リスト管理によく使う）
+useState(false)  // 初期値 false（ローディングフラグによく使う）</div>
     <p><code>useState</code> を呼ぶことで「React よ、この状態を管理してくれ」という指示になる。</p>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 useState は React が最初から用意した Hook 関数</strong>
+      <p>自分で書くのではなく、React に最初から入っています。だから <code>import</code> して使います：</p>
+      <div class="code">import { useState } from "react";  // React から借りてくる</div>
+      <p>「Hook」＝ React が提供する特別な関数。コンポーネントに React の機能を足すためのもの。</p>
+    </div>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 返ってくる変数は必ず2つ（固定）</strong>
+      <p>useState が返す配列の要素数は常に2つ。これは React が決めた固定ルールです：</p>
+      <div class="code">// [0] = 現在の値
+// [1] = セット関数（値を変える唯一の方法）
+// → 名前は自由だが、構造（2つ）は固定</div>
+    </div>
   </div>
 </div>
 
@@ -154,12 +191,12 @@ setCount(count + 1)  // ← これだけで勝手に画面が更新される</di
     <div class="section-num">8. 使う時の流れ</div>
     <div class="code">function Counter() {
   const [count, setCount] = useState(0)
-  
+
   return (
     &lt;&gt;
       &lt;p&gt;現在: {count}&lt;/p&gt;
       {/* count の値を表示 */}
-      
+
       &lt;button onClick={() => setCount(count + 1)}&gt;
         +1
       &lt;/button&gt;
@@ -168,6 +205,54 @@ setCount(count + 1)  // ← これだけで勝手に画面が更新される</di
     &lt;/&gt;
   )
 }</div>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 onClick と setCount の役割分担</strong>
+      <div class="code">onClick        = 「ボタンが押されたとき」のトリガー（いつ動かすか）
+() =&gt;          = そのときに実行する関数
+setCount(...)  = 実際に state を変える（何をするか）</div>
+      <p>流れ：ボタンを押す → onClick 発火 → setCount 呼ばれる → React が気づく → 画面更新</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 9 -->
+<div class="card">
+  <div class="section">
+    <div class="section-num">9. 複数の useState を使うとき</div>
+    <p>複数の状態が必要なときは、<code>useState</code> を複数行書きます。<strong>必ずコンポーネントの先頭にまとめて書く</strong>のがルールです。</p>
+    <div class="code">function App() {
+  // ✅ 先頭にまとめて書く（Hooks のルール）
+  const [name, setName] = useState("");
+  const [feature, setFeature] = useState("");
+  const [tone, setTone] = useState("やさしい");
+  const [loading, setLoading] = useState(false);
+  const [contents, setContents] = useState([]);
+
+  // ...関数など...
+
+  return (
+    // return は1つだけ
+    &lt;div&gt;...&lt;/div&gt;
+  );
+}</div>
+
+    <div class="warning" style="margin-top: 16px;">
+      <strong>⚠️ useState を書いてはいけない場所</strong>
+      <div class="code">// ❌ if の中
+if (condition) { const [x, setX] = useState(0); }
+
+// ❌ for の中
+for (...) { const [x, setX] = useState(0); }
+
+// ❌ return の後</div>
+      <p>これは React の「Hooks のルール」。違反するとエラーになります。</p>
+    </div>
+
+    <div class="key-point" style="margin-top: 16px;">
+      <strong>🔑 return は基本1つだけ</strong>
+      <p>コンポーネントの <code>return</code> は1つだけです。画面のHTMLをここにまとめて書きます。（条件による早期 return は例外）</p>
+    </div>
   </div>
 </div>
 
